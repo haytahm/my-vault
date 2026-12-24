@@ -1,0 +1,10 @@
+node_modules
+dist
+test-results
+playwright-report
+.env*
+*.log
+# Vault files and exports never belong in this public repository
+*.vault.json
+my-vault-*.json
+my-vault-*.csv
