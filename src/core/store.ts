@@ -142,6 +142,19 @@ export class VaultStore {
     await this.begin(await unlockWithPassword(record.envelope, password), record);
   }
 
+  /** For the browser extension, whose window closes often: it keeps the key in the browser's memory only. */
+  exportKey(): { keyId: string; key: string } {
+    const session = this.need();
+    return { keyId: session.keyId, key: toBase64(session.key) };
+  }
+
+  async resume(saved: { keyId: string; key: string }): Promise<boolean> {
+    const record = await this.record();
+    if (!record || record.envelope.keyId !== saved.keyId) return false;
+    await this.begin(sessionFromKey(record.envelope, fromBase64(saved.key)), record);
+    return true;
+  }
+
   /** The recovery key opens the vault and always sets a new master password. */
   async recover(recoveryKey: string, newPassword: string): Promise<string> {
     const record = (await this.record())!;
@@ -158,6 +171,9 @@ export class VaultStore {
     this.set({ phase: 'locked', data: emptyVault(), sync: { state: 'off' } });
     void this.init();
   };
+
+  /** Lets go of the key and the channel without telling anyone the vault was locked. */
+  close() { this.lock(); this.channel?.close(); }
 
   async verify(password: string) {
     await unlockWithPassword((await this.record())!.envelope, password);

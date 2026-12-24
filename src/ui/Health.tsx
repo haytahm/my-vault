@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ShieldCheck } from 'lucide-react';
 import type { Item } from '../core/model';
 import { breachCount, level, passwordBits } from '../core/strength';
-import { Badge } from './Vault';
+import { Badge } from './Badge';
 import { Dial } from './bits';
 import { t, toast, useVault } from './env';
 

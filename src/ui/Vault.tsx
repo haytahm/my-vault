@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import { ArrowRight, CreditCard, Dices, ExternalLink, Globe, KeyRound, Pencil, Plus, RotateCcw, Search, Star, StickyNote, Trash2 } from 'lucide-react';
+import { ArrowRight, Dices, ExternalLink, KeyRound, Pencil, Plus, RotateCcw, Search, Star, Trash2 } from 'lucide-react';
 import { newItem, TRASH_DAYS, type Item, type ItemType } from '../core/model';
 import { parseTotp, totpCode } from '../core/totp';
+import { Badge } from './Badge';
 import { CopyButton, Field, Glyphs, IconButton, Meter, Modal, SecretInput } from './bits';
 import { copy, date, errorText, go, store, t, toast, useRoute, useVault } from './env';
 import { Generator } from './Generator';
 
 export const typeName = (type: ItemType) => ({ login: t('حساب', 'Login'), card: t('بطاقة', 'Card'), note: t('ملاحظة آمنة', 'Secure note') })[type];
-export const TypeIcon = ({ type }: { type: ItemType }) => (type === 'login' ? <Globe /> : type === 'card' ? <CreditCard /> : <StickyNote />);
 
 export const safeUrl = (text: string): string | undefined => {
   try {
@@ -114,12 +114,6 @@ export function VaultPage() {
 }
 
 const subtitle = (i: Item) => (i.type === 'card' ? `•••• ${i.card?.number.replace(/\s/g, '').slice(-4) ?? ''}` : i.type === 'note' ? typeName('note') : i.username || i.url);
-
-export function Badge({ item }: { item: Item }) {
-  const hue = [...item.title].reduce((h, c) => (h * 31 + c.codePointAt(0)!) % 360, 7);
-  const letter = [...item.title.trim()][0]?.toLocaleUpperCase();
-  return <span className="badge" style={{ '--hue': hue } as React.CSSProperties} aria-hidden="true">{item.type === 'login' && letter ? letter : <TypeIcon type={item.type} />}</span>;
-}
 
 function Row({ label, value, secret, glyphs, multiline }: { label: string; value: string; secret?: boolean; glyphs?: boolean; multiline?: boolean }) {
   const [show, setShow] = useState(!secret);

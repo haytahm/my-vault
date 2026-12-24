@@ -176,7 +176,7 @@ test.describe('offline', () => {
   });
 });
 
-for (const [name, width, height, scheme, lang] of [['desktop', 1440, 900, 'light', 'ar'], ['desktop-en-dark', 1440, 900, 'dark', 'en'], ['tablet', 1024, 768, 'dark', 'ar'], ['phone', 390, 844, 'light', 'ar'], ['phone-en-dark', 390, 844, 'dark', 'en']] as const) {
+for (const [name, width, height, scheme, lang] of [['desktop', 1440, 900, 'dark', 'ar'], ['desktop-light', 1440, 900, 'light', 'ar'], ['desktop-en-dark', 1440, 900, 'dark', 'en'], ['tablet', 1024, 768, 'dark', 'ar'], ['phone', 390, 844, 'light', 'ar'], ['phone-en-dark', 390, 844, 'dark', 'en']] as const) {
   test(`fits the screen: ${name}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.emulateMedia({ colorScheme: scheme });
@@ -194,6 +194,8 @@ for (const [name, width, height, scheme, lang] of [['desktop', 1440, 900, 'light
     await page.goto('/#/settings');
     await page.getByTestId('import').setInputFiles({ name: 'x.csv', mimeType: 'text/csv', buffer: Buffer.from('name,url,username,password,note,totp,tags,favorite\nبنك الإنماء,https://bank.example,a.rather.long.address@example.com,Tq7#mV!x29Lp@dRw5zK,اتصل بالفرع عند تغيير الرقم,JBSWY3DPEHPK3PXP,بنوك,1\nGoogle,https://google.com,name@example.com,summer2024,,,عمل,\nGitHub,https://github.com,name,summer2024,,,عمل,\nأبشر,https://absher.sa,user-name,k9$Vw2!pLm&8Zt,,,حكومي,\nملاحظة الراوتر,,,,الشبكة في المكتب,,,\n') });
     if (lang === 'en') await page.getByRole('radio', { name: 'English' }).click();
+    if (scheme === 'light') await page.getByRole('radio', { name: lang === 'ar' ? 'فاتح' : 'Light' }).click();
+    await page.locator('.content').evaluate((e) => e.scrollTo(0, 0));
     await shot('settings');
     await page.goto('/#/generator'); await shot('generator');
     await page.goto('/#/health'); await shot('health');

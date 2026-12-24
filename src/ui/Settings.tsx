@@ -99,6 +99,19 @@ export function SettingsPage({ onRecovery }: { onRecovery: (key: string) => void
         <div className="row"><button onClick={() => setAsk('password')}><KeyRound />{t('تغيير كلمة المرور الرئيسية', 'Change the master password')}</button></div>
       </section>
 
+      <section id="extension"><h2>{t('التعبئة التلقائية في Chrome وEdge', 'Autofill in Chrome and Edge')}</h2>
+        <p>{t('إضافة للمتصفح تكتب اسم المستخدم وكلمة المرور بضغطة منك، وفقط في الموقع الذي حُفظت له. للكمبيوتر.', 'A browser extension that types your username and password when you click, only on the site they were saved for. For computers.')}</p>
+        <div><a className="button" href="./extension.zip" download="my-vault-extension.zip"><Download />{t('تنزيل الإضافة', 'Download the extension')}</a></div>
+        <details className="guide"><summary>{t('طريقة التثبيت والتحديث', 'How to install and update')}</summary>
+          <ol>
+            <li>{t('فك ضغط الملف في مجلد دائم لا تحذفه، مثل المستندات.', 'Unzip into a permanent folder that you will not delete, such as Documents.')}</li>
+            <li>{t('افتح', 'Open')} <code dir="ltr">chrome://extensions</code> {t('أو', 'or')} <code dir="ltr">edge://extensions</code> {t('وفعّل «وضع المطور» (Developer mode).', 'and turn on Developer mode.')}</li>
+            <li>{t('اضغط Load unpacked واختر المجلد.', 'Press Load unpacked and choose the folder.')}</li>
+            <li>{t('ثبّت الأيقونة من قائمة الإضافات، ثم اربطها من «إضافة جهاز جديد» أعلاه.', 'Pin the icon from the extensions menu, then link it with “Add a new device” above.')}</li>
+            <li>{t('للتحديث: نزّل الملف من جديد وفكّه في المجلد نفسه، ثم اضغط زر التحديث على بطاقة الإضافة. يبقى الربط كما هو.', 'To update: download again, unzip into the same folder, then press reload on the extension’s card. It stays linked.')}</li>
+          </ol></details>
+      </section>
+
       <section id="data"><h2>{t('بياناتي', 'My data')}</h2>
         <div className="action"><div><b>{t('استيراد', 'Import')}</b><p>{t('ملف CSV من Chrome أو Edge أو Firefox، أو JSON من Bitwarden. لا يُستبدل شيء موجود.', 'CSV from Chrome, Edge or Firefox, or JSON from Bitwarden. Nothing existing is replaced.')}</p></div>
           <button onClick={() => importInput.current!.click()}><Upload />{t('اختر ملفاً', 'Choose a file')}</button></div>
@@ -114,7 +127,7 @@ export function SettingsPage({ onRecovery }: { onRecovery: (key: string) => void
 
       <section id="look"><h2>{t('المظهر', 'Appearance')}</h2>
         <div className="setting"><span>{t('اللغة', 'Language')}</span><Choice label={t('اللغة', 'Language')} value={prefs.lang} onChange={(lang) => setPrefs({ lang })} options={[['ar', 'العربية'], ['en', 'English']]} /></div>
-        <div className="setting"><span>{t('الألوان', 'Colours')}</span><Choice label={t('الألوان', 'Colours')} value={prefs.theme} onChange={(theme) => setPrefs({ theme })} options={[['auto', t('حسب الجهاز', 'Device')], ['light', t('فاتح', 'Light')], ['dark', t('داكن', 'Dark')]]} /></div>
+        <div className="setting"><span>{t('الألوان', 'Colours')}</span><Choice label={t('الألوان', 'Colours')} value={prefs.theme} onChange={(theme) => setPrefs({ theme })} options={[['dark', t('نيون', 'Neon')], ['light', t('فاتح', 'Light')], ['auto', t('حسب الجهاز', 'Device')]]} /></div>
       </section>
 
       <section id="leave"><h2>{t('ترك هذا الجهاز', 'Leaving this device')}</h2>

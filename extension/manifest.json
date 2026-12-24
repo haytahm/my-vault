@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "خزنتي — My Vault",
+  "short_name": "My Vault",
+  "description": "Fills your logins when you click, only on the site they were saved for.",
+  "minimum_chrome_version": "123",
+  "permissions": ["activeTab", "scripting", "storage", "alarms", "idle", "offscreen", "clipboardWrite"],
+  "action": { "default_popup": "popup.html", "default_title": "خزنتي", "default_icon": { "32": "icon-32.png", "128": "icon-128.png" } },
+  "icons": { "32": "icon-32.png", "128": "icon-128.png" },
+  "background": { "service_worker": "background.js", "type": "module" },
+  "commands": { "_execute_action": { "suggested_key": { "default": "Ctrl+Shift+L", "mac": "Command+Shift+L" } } },
+  "content_security_policy": {
+    "extension_pages": "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; font-src 'self'; img-src 'self' data:; worker-src 'self'; connect-src 'self' https://api.github.com https://haytahm.github.io; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+  }
+}

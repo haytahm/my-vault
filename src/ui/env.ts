@@ -7,10 +7,14 @@ export const useVault = () => useSyncExternalStore(store.subscribe, store.get);
 
 /* ---------- Preferences of this device (nothing secret) ---------- */
 
-export interface Prefs { lang: 'ar' | 'en'; theme: 'auto' | 'light' | 'dark'; lockAfter: number; clearAfter: number; lockHidden: boolean }
-const DEFAULTS: Prefs = { lang: 'ar', theme: 'auto', lockAfter: 5, clearAfter: 30, lockHidden: false };
+export interface Prefs { lang: 'ar' | 'en'; theme: 'auto' | 'light' | 'dark'; lockAfter: number; clearAfter: number; lockHidden: boolean; look?: number }
+const DEFAULTS: Prefs = { lang: 'ar', theme: 'dark', lockAfter: 5, clearAfter: 30, lockHidden: false, look: 2 };
 let prefs: Prefs = (() => {
-  try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem('my-vault-prefs') ?? '{}') }; } catch { return DEFAULTS; }
+  try {
+    const saved = JSON.parse(localStorage.getItem('my-vault-prefs') ?? '{}');
+    if (saved.look !== 2) delete saved.theme; // the neon look is shown once to everyone, then the choice is kept
+    return { ...DEFAULTS, ...saved, look: 2 };
+  } catch { return DEFAULTS; }
 })();
 const prefListeners = new Set<() => void>();
 

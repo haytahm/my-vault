@@ -1,0 +1,18 @@
+/* Browsers give extension pages their own body font. */
+body.popup { font-family: inherit; width: 384px; min-height: 480px; font-size: 14.5px; background: var(--surface); }
+body.popup.as-page { width: auto; min-height: 100dvh; background: var(--bg); }
+.as-page #root { width: 384px; min-height: 540px; margin: 8vh auto; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); overflow: hidden; }
+.as-page .p-main { min-height: 538px; }
+.popup h1 { font-size: 1.2rem; }
+.p-gate { padding: 1.4rem 1.25rem; display: grid; gap: .9rem; } .p-gate > p { color: var(--muted); font-size: .92rem; } .p-gate .gate-dial { justify-self: center; } .p-gate .gate-dial .dial { width: 124px; } .p-gate .gate-dial svg.lucide { width: 2.4rem; height: 2.4rem; }
+.p-view { padding: .9rem 1rem 1rem; } .p-main { min-height: 480px; display: flex; flex-direction: column; gap: .7rem; padding: .9rem .75rem 0; }
+.p-top { display: flex; gap: .3rem; } .p-top .search input:not([type='checkbox']) { padding-inline-end: .8rem; }
+.p-list { flex: 1; max-height: 390px; overflow: auto; display: grid; gap: .6rem; align-content: start; }
+.p-host { font-size: .85rem; color: var(--accent); font-family: 'JetBrains Mono Variable', monospace; font-weight: 500; }
+.p-list li { display: flex; align-items: center; border-radius: 12px; } .p-list li:hover { background: var(--tint); }
+.p-item { flex: 1; min-width: 0; justify-content: flex-start; background: none; border-color: transparent; box-shadow: none; padding: .5rem; gap: .7rem; text-align: start; } .p-item:disabled { opacity: 1; } .p-item:hover:not(:disabled) { background: none; box-shadow: none; }
+.fill-tag { display: flex; align-items: center; gap: .25rem; color: var(--accent); font-size: .85rem; font-weight: 500; }
+.p-none { display: grid; justify-items: center; gap: .9rem; text-align: center; padding: 1.5rem .75rem; } .p-none p { color: var(--muted); font-size: .92rem; } .p-none > svg { width: 2rem; height: 2rem; color: var(--accent); }
+.p-bar { display: flex; margin: 0 -.75rem; padding: .3rem; border-block-start: 1px solid var(--line); background: var(--bg); position: sticky; inset-block-end: 0; }
+.p-bar button { flex: 1; flex-direction: column; gap: 2px; font-size: .72rem; border: 0; background: none; box-shadow: none; color: var(--muted); padding: .3rem 0; min-height: 50px; } .p-bar button:hover:not(:disabled) { color: var(--accent); box-shadow: none; }
+.popup .gen-result { flex-direction: column; align-items: stretch; gap: .8rem; } .popup .gen-result .dial { width: 112px; margin: 0 auto; }

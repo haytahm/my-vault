@@ -5,7 +5,7 @@ import { level } from '../core/strength';
 import { Choice, Dial, Glyphs, LEVELS, Switch } from './bits';
 import { copy, t } from './env';
 
-export function Generator({ onUse }: { onUse?: (password: string) => void }) {
+export function Generator({ onUse, useText }: { onUse?: (password: string) => void; useText?: string }) {
   const [mode, setMode] = useState<'random' | 'phrase'>('random');
   const [random, setRandom] = useState(RANDOM_DEFAULT);
   const [phrase, setPhrase] = useState(PHRASE_DEFAULT);
@@ -30,7 +30,7 @@ export function Generator({ onUse }: { onUse?: (password: string) => void }) {
           <output aria-live="polite" data-testid="generated"><Glyphs text={text} /></output>
           <div className="row">
             {onUse
-              ? <button className="primary" type="button" onClick={() => onUse(text)}>{t('استخدمها', 'Use it')}</button>
+              ? <button className="primary" type="button" onClick={() => onUse(text)}>{useText ?? t('استخدمها', 'Use it')}</button>
               : <button className="primary" type="button" onClick={() => void copy(text, t('كلمة المرور', 'Password'), true)}><Copy />{t('نسخ', 'Copy')}</button>}
             <button type="button" onClick={() => setText(make())}><RefreshCw />{t('غيرها', 'Another')}</button>
           </div>

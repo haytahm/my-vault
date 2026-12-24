@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
-import { CloudAlert, CloudCheck, CloudOff, Dices, KeyRound, Lock, RefreshCw, Settings, ShieldCheck, X } from 'lucide-react';
-import { clearToasts, closeToast, getPrefs, go, store, t, toast, usePrefs, useRoute, useToasts, useVault } from './env';
+import { useEffect, useState } from 'react';
+import { CloudAlert, CloudCheck, CloudOff, Dices, KeyRound, Lock, RefreshCw, Settings, ShieldCheck } from 'lucide-react';
+import { clearToasts, getPrefs, go, store, t, toast, usePrefs, useRoute, useVault } from './env';
 import { Gate, RecoveryKey } from './Gate';
-import { Dial, IconButton } from './bits';
+import { Dial } from './bits';
+import { Toasts } from './Toasts';
 import { VaultPage } from './Vault';
 import { Generator } from './Generator';
 import { HealthPage } from './Health';
@@ -82,20 +83,6 @@ export function App() {
         {current === 'settings' && <SettingsPage onRecovery={setRecovery} />}
       </main>
       <Toasts />
-    </div>
-  );
-}
-
-function Toasts() {
-  const toasts = useToasts();
-  const ref = useRef<HTMLDivElement>(null);
-  // Shown again at each change, so messages sit above an open dialog.
-  useEffect(() => { const e = ref.current!; if (e.matches(':popover-open')) e.hidePopover(); if (toasts.length) e.showPopover(); }, [toasts]);
-  return (
-    <div ref={ref} popover="manual" className="toasts" role="status" aria-live="polite">
-      {toasts.map((x) => <div key={x.id} className={x.bad ? 'bad' : ''}><span>{x.text}</span>
-        {x.undo && <button className="link" onClick={() => { x.undo!(); closeToast(x.id); }}>{t('تراجع', 'Undo')}</button>}
-        <IconButton label={t('إغلاق', 'Close')} onClick={() => closeToast(x.id)}><X /></IconButton></div>)}
     </div>
   );
 }
