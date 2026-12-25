@@ -205,3 +205,45 @@ for (const [name, width, height, scheme, lang] of [['desktop', 1440, 900, 'dark'
     await page.getByRole('button', { name: lang === 'ar' ? 'قفل الخزنة' : 'Lock the vault' }).click(); await shot('locked');
   });
 }
+
+for (const allowed of [false, true]) test(`clears a copied password ${allowed ? 'by itself when allowed' : 'with the next click, without asking to read the clipboard'}`, async ({ browser }) => {
+  const context = await browser.newContext({ permissions: ['clipboard-read', 'clipboard-write'] });
+  if (!allowed) await context.clearPermissions(); // Undecided, as in a real browser.
+  const page = await context.newPage();
+  const problems = watch(page);
+  // 30 s becomes 6 s: still past the 5 s in which a click counts as recent.
+  await page.addInitScript(() => {
+    const real = window.setTimeout, writes: { text: string; clicked: boolean }[] = [];
+    window.setTimeout = ((f: TimerHandler, ms?: number, ...rest: unknown[]) => real(f, ms === 30_000 ? 6_000 : ms, ...rest)) as typeof setTimeout;
+    const write = navigator.clipboard.writeText.bind(navigator.clipboard);
+    navigator.clipboard.writeText = (text) => { writes.push({ text, clicked: navigator.userActivation.isActive }); return write(text); };
+    Object.assign(window, { writes });
+  });
+  const writes = () => page.evaluate(() => (window as unknown as { writes: { text: string; clicked: boolean }[] }).writes);
+  await create(page);
+  const password = await addLogin(page, 'البريد');
+  const copyButton = page.getByRole('button', { name: 'نسخ كلمة المرور' }).first();
+  await copyButton.click();
+  await expect(page.getByText(allowed ? 'يُمسح بعد 30 ثانية' : 'يُمسح عند أول ضغطة هنا بعد 30 ثانية')).toBeVisible();
+  await page.waitForTimeout(7_000);
+  if (!allowed) {
+    expect(await writes()).toEqual([{ text: password, clicked: true }]);
+    // Copying again must win over the clearing that was waiting.
+    await copyButton.click();
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(password);
+    await context.clearPermissions();
+    await page.waitForTimeout(7_000);
+    await page.getByRole('heading', { name: 'البريد' }).click();
+    await expect.poll(async () => (await writes()).at(-1)).toEqual({ text: '', clicked: true });
+    expect((await writes()).every((w) => w.clicked)).toBe(true);
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  }
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('');
+  const count = (await writes()).length;
+  await page.getByRole('heading', { name: 'البريد' }).click();
+  await page.waitForTimeout(300);
+  expect((await writes()).length).toBe(count);
+  expect(problems).toEqual([]);
+  await context.close();
+});

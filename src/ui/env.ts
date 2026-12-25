@@ -88,15 +88,36 @@ export function errorText(error: unknown): string {
 
 /* ---------- Clipboard ---------- */
 
-let clearTimer: ReturnType<typeof setTimeout> | undefined;
+/** Without this permission, writing without a click makes the browser ask to *read* the clipboard. */
+const mayWriteAnytime = () => navigator.permissions.query({ name: 'clipboard-read' as PermissionName }).then((p) => p.state === 'granted', () => false);
+
+let cancelClear = () => {};
+/** Clears after `seconds`: at once where the browser allows it, otherwise with the next click or key here. */
+function clearLater(seconds: number) {
+  cancelClear();
+  const stop = new AbortController();
+  const { signal } = stop;
+  const attempt = async () => {
+    if (!navigator.userActivation?.isActive && !(await mayWriteAnytime())) return;
+    if (signal.aborted) return;
+    await navigator.clipboard.writeText('').then(() => stop.abort(), () => {});
+  };
+  const timer = setTimeout(() => {
+    for (const event of ['pointerup', 'keyup', 'focus']) addEventListener(event, () => void attempt(), { signal, capture: true });
+    void attempt();
+  }, seconds * 1000);
+  cancelClear = () => { clearTimeout(timer); stop.abort(); };
+}
+
 export async function copy(text: string, what: string, secret = false) {
+  cancelClear();
   try { await navigator.clipboard.writeText(text); } catch { return toast(t('تعذّر النسخ.', 'Could not copy.'), { bad: true }); }
-  clearTimeout(clearTimer);
-  if (!secret || !prefs.clearAfter) return toast(t(`نُسخ: ${what}`, `Copied: ${what}`));
-  toast(t(`نُسخ: ${what}. يُمسح بعد ${prefs.clearAfter} ثانية`, `Copied: ${what}. Clears in ${prefs.clearAfter} s`));
-  // Browsers only allow this while the page has focus; otherwise clear on return.
-  const clear = () => navigator.clipboard.writeText('').catch(() => addEventListener('focus', () => void clear(), { once: true }));
-  clearTimer = setTimeout(clear, prefs.clearAfter * 1000);
+  const seconds = prefs.clearAfter;
+  if (!secret || !seconds) return toast(t(`نُسخ: ${what}`, `Copied: ${what}`));
+  clearLater(seconds);
+  toast(await mayWriteAnytime()
+    ? t(`نُسخ: ${what}. يُمسح بعد ${seconds} ثانية`, `Copied: ${what}. Clears in ${seconds} s`)
+    : t(`نُسخ: ${what}. يُمسح عند أول ضغطة هنا بعد ${seconds} ثانية`, `Copied: ${what}. Clears with your first click here after ${seconds} s`));
 }
 
 export function download(name: string, text: string, type: string) {
